@@ -1,0 +1,5 @@
+*
+!scripts/
+scripts/*
+!scripts/install-mt5.sh
+!scripts/compile.sh
