@@ -49,7 +49,12 @@ jobs:
           MT5_LOGIN: ${{ secrets.MT5_LOGIN }}
           MT5_PASSWORD: ${{ secrets.MT5_PASSWORD }}
           MT5_SERVER: ${{ secrets.MT5_SERVER }}
-        run: make test
+        run: |
+          if [[ -z "$MT5_LOGIN" && -z "$MT5_PASSWORD" && -z "$MT5_SERVER" ]]; then
+            echo '::notice::Strategy Tester skipped. Configure the MT5 demo account secrets to enable it.'
+          else
+            make test
+          fi
 
       - name: Upload build output
         if: ${{ !cancelled() }}

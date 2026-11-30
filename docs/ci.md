@@ -15,7 +15,8 @@ If it changes the release and the cache needs rebuilding, setup fails
 the checksum check until the new toolchain is verified and the checksums are
 updated.
 
-Add Actions secrets named `MT5_LOGIN`, `MT5_PASSWORD`, and `MT5_SERVER` to run
-`make test`. Pushes and manual runs on `main` require these secrets. Pull
-requests run the compile check. The **Compile EA** job uploads the available
-files under `build/`, including logs from failed runs.
+Add Actions secrets named `MT5_LOGIN`, `MT5_PASSWORD`, and `MT5_SERVER` to enable
+the Strategy Tester on `main`. If all three secrets are absent, the workflow
+logs a skip notice and still checks compilation. Partial configuration fails
+the tester step. Pull requests run the compile check. The **Compile EA** job
+uploads the available files under `build/`, including logs from failed runs.
