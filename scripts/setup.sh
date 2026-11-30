@@ -43,8 +43,9 @@ install_dependencies() {
 check_mt5_version() {
     local binary_status=0
     (
-        cd -- "$1"
-        sha256sum --check --quiet "$script_dir/mt5.sha256"
+        cd -- "$1" || exit
+        sha256sum --check --status "$script_dir/mt5.sha256" ||
+            sha256sum --check --status "$script_dir/mt5-untagged.sha256"
     ) >&2 || binary_status=$?
 
     local include_digest
@@ -59,7 +60,7 @@ check_mt5_version() {
             sha256sum metaeditor64.exe terminal64.exe metatester64.exe
         ) >&2
         printf 'Installed MQL5/Include checksum: %s\n' "${include_digest%% *}" >&2
-        mt5_fail 'MT5 binaries do not match scripts/mt5.sha256.'
+        mt5_fail 'MT5 binaries do not match either pinned checksum manifest.'
     fi
     if [[ "${include_digest%% *}" != 1fd2db84e35483308adfcd2339528e2a221fee68884a7a7ea87d9c516ab56dfc ]]; then
         mt5_fail "MT5 standard headers do not match the pinned include tree. Installed checksum: ${include_digest%% *}"

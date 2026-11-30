@@ -28,7 +28,7 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.MT5_HOME }}
-          key: mt5-noble-${{ runner.arch }}-${{ hashFiles('scripts/setup.sh', 'scripts/mt5-env.sh', 'scripts/mt5.sha256') }}
+          key: mt5-noble-${{ runner.arch }}-${{ hashFiles('scripts/setup.sh', 'scripts/mt5-env.sh', 'scripts/mt5.sha256', 'scripts/mt5-untagged.sha256') }}
 
       - name: Set up MT5
         run: ./scripts/setup.sh
