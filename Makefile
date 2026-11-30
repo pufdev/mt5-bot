@@ -1,18 +1,12 @@
 .DEFAULT_GOAL := build
 
-IMAGE := mt5-bot-toolchain
+.PHONY: build test
 
-.PHONY: build toolchain
+build: script := compile.sh
+test: script := test-strategy.sh
 
-toolchain:
-	docker build --platform linux/amd64 -t $(IMAGE) .
-
-build: toolchain
+build test:
 	@mkdir -p build
 	@output_dir=$$(mktemp -d "$(CURDIR)/build/mt5.XXXXXXXX") && \
-		printf 'Build output: %s\n' "$$output_dir" && \
-		docker run --rm --init --network none --platform linux/amd64 \
-			--user "$$(id -u):$$(id -g)" \
-			--mount "type=bind,source=$(CURDIR)/MQL5,target=/src/MQL5,readonly" \
-			--mount "type=bind,source=$$output_dir,target=/out" \
-			$(IMAGE)
+		printf 'Output directory: %s\n' "$$output_dir" && \
+		"$(CURDIR)/scripts/$(script)" "$(CURDIR)/MQL5" "$$output_dir"

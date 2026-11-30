@@ -1,0 +1,21 @@
+# GitHub Actions
+
+The [MT5 workflow](../.github/workflows/mt5.yml) runs the same setup and Make
+commands directly on GitHub's Ubuntu 24.04 runner. APT supplies the runner's
+system dependencies, including the pinned WineHQ release. The Actions cache
+stores the installed MT5 binaries and standard headers. Setup verifies the
+restored files before compiling. Runs on `main` populate the cache for reuse
+by later runs, including pull requests. Changes to the setup or checksum
+files create a new cache key.
+
+The shared installer verifies the MT5 binaries against
+[mt5.sha256](../scripts/mt5.sha256) and checks the standard headers against a
+pinned checksum. MetaQuotes serves its current release through a web installer.
+If it changes the release and the cache needs rebuilding, setup fails
+the checksum check until the new toolchain is verified and the checksums are
+updated.
+
+Add Actions secrets named `MT5_LOGIN`, `MT5_PASSWORD`, and `MT5_SERVER` to run
+`make test`. Pushes and manual runs on `main` require these secrets. Pull
+requests run the compile check. The **Compile EA** job uploads the available
+files under `build/`, including logs from failed runs.

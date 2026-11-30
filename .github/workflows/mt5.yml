@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,15 +13,43 @@ jobs:
   compile:
     name: Compile EA
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Check out source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Build and compile
+      - name: Set MT5 installation path
+        run: printf 'MT5_HOME=%s/mt5-toolchain\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - name: Restore MT5 toolchain
+        id: mt5-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.MT5_HOME }}
+          key: mt5-noble-${{ runner.arch }}-${{ hashFiles('scripts/setup.sh', 'scripts/mt5-env.sh', 'scripts/mt5.sha256') }}
+
+      - name: Set up MT5
+        run: ./scripts/setup.sh
+
+      - name: Save MT5 toolchain
+        if: github.ref == 'refs/heads/main' && steps.mt5-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.MT5_HOME }}
+          key: ${{ steps.mt5-cache.outputs.cache-primary-key }}
+
+      - name: Compile EA
         run: make build
+
+      - name: Run Strategy Tester
+        if: github.ref == 'refs/heads/main'
+        env:
+          MT5_LOGIN: ${{ secrets.MT5_LOGIN }}
+          MT5_PASSWORD: ${{ secrets.MT5_PASSWORD }}
+          MT5_SERVER: ${{ secrets.MT5_SERVER }}
+        run: make test
 
       - name: Upload build output
         if: ${{ !cancelled() }}
